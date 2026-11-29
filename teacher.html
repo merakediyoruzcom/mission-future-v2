@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mission: Future v2 Rehber Öğretmen & Psikometri Kokpiti — KVKK anonim öğrenci analizi, 6 eksenli radar ve gölge veri raporlama.">
+    <meta name="theme-color" content="#050814">
+    <title>Mission: Future v2 - Rehber Öğretmen Paneli</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: rgba(12, 22, 45, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        .kpi-val {
+            font-family: var(--font-heading);
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            margin: 6px 0;
+        }
+        .kpi-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(8, 14, 28, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .detail-profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 20px;
+            align-items: center;
+        }
+        .detail-shadow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            font-size: 13px;
+        }
+        @media (max-width: 900px) {
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .detail-profile-grid {
+                grid-template-columns: 1fr;
+            }
+            .detail-shadow-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 520px) {
+            .kpi-row,
+            .detail-shadow-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PIN GİRİŞ MODALI (GÜVENLİK KAPISI) -->
+    <div class="modal-overlay active" id="pinGateModal">
+        <div class="modal-box" style="max-width: 440px; text-align: center;">
+            <div class="modal-header">
+                <h3 class="modal-title">🔒 REHBER ÖĞRETMEN GİRİŞİ</h3>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">
+                    Bu panel psikometrik ve davranışsal gölge verileri içerir. Lütfen öğretmen PIN kodunu giriniz (Varsayılan: <strong>2085</strong>).
+                </p>
+                <input type="password" id="txtPinCode" class="input-code" placeholder="PIN" maxlength="8" style="width: 140px; margin: 0 auto 12px auto; display: block;" />
+                <div id="pinErrorMsg" style="color: var(--neon-coral); font-size: 13px; margin-bottom: 12px; display: none;">
+                    Hatalı PIN! Lütfen tekrar deneyin.
+                </div>
+                <button class="btn-day-action btn-day-primary" id="btnSubmitPin" style="width: 100%;">
+                    Paneli Aç
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÜST NAVİGASYON -->
+    <header class="header-bar">
+        <div class="brand-section">
+            <div class="brand-logo">MISSION: FUTURE</div>
+            <div class="brand-tagline">Rehber Öğretmen & Psikometri Kokpiti</div>
+            <span class="compliance-badge badge-meb" style="padding: 3px 8px; border: 1px solid var(--neon-cyan); border-radius: 4px; font-size: 11px; color: var(--neon-cyan);">MEB Bilişsel Ölçüm</span>
+            <span class="compliance-badge badge-kvkk" style="padding: 3px 8px; border: 1px solid var(--neon-emerald); border-radius: 4px; font-size: 11px; color: var(--neon-emerald);">KVKK Anonim</span>
+        </div>
+        <div class="header-controls">
+            <a href="index.html" class="btn-header btn-accent" target="_blank" rel="noopener">
+                🎮 Öğrenci Oyunu
+            </a>
+            <button class="btn-header" id="btnTeacherLogout">Çıkış</button>
+        </div>
+    </header>
+
+    <div style="max-width: 1440px; margin: 20px auto; padding: 0 20px;">
+        
+        <!-- KPI ÖZET KARTLARI -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-label">Toplam Oturum</div>
+                <div class="kpi-val" id="statTotalSessions">0</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Öğrenci Kaydı</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Tamamlama Oranı</div>
+                <div class="kpi-val" id="statCompletionRate" style="color: var(--neon-emerald);">%0</div>
+                <div style="font-size: 12px; color: var(--text-muted);">100 Güne Ulaşan</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Ort. Karar Tereddütü</div>
+                <div class="kpi-val" id="statAvgLatency" style="color: var(--neon-amber);">-</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Düşünme Süresi</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Baskın Arketip</div>
+                <div class="kpi-val" id="statTopArchetype" style="font-size: 17px; color: #ffffff;">-</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Sınıf Geneli</div>
+            </div>
+        </div>
+
+        <!-- ARAÇ ÇUBUĞU (TOOLBAR) -->
+        <div class="toolbar-row" style="flex-wrap: wrap; gap: 10px;">
+            <div class="btn-group">
+                <button class="btn-header" id="btnCreateDemoClass" style="border-color: #ffaa00; color: #ffaa00;">
+                    👥 Demo Sınıfı Oluştur (7 Öğrenci)
+                </button>
+                <button class="btn-header" id="btnClearDemoClass">
+                    🧹 Demo Verilerini Sil
+                </button>
+                <button class="btn-header" id="btnClearAllData" style="border-color: var(--neon-coral); color: var(--neon-coral);">
+                    🗑️ Tüm Veriyi Sil
+                </button>
+            </div>
+            <div class="btn-group" style="flex: 1; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <input type="text" id="txtSearchStudent" class="filter-input" placeholder="🔍 Kod, etiket veya arketip ara..." />
+                <select id="selStatusFilter" class="filter-select">
+                    <option value="all">Tüm Durumlar</option>
+                    <option value="completed">Tamamlandı</option>
+                    <option value="in_progress">Devam Ediyor</option>
+                    <option value="failed">Dağıldı / Başarısız</option>
+                </select>
+                <button class="btn-header" id="btnExportCsv">
+                    📄 CSV İndir (Anonim)
+                </button>
+                <button class="btn-header btn-accent" id="btnExportJson">
+                    💾 JSON İndir
+                </button>
+            </div>
+        </div>
+
+        <!-- ÖĞRENCİ OTURUMLARI TABLOSU -->
+        <div class="sidebar-card" style="padding: 0; overflow-x: auto;">
+            <table class="teacher-table">
+                <thead>
+                    <tr>
+                        <th style="width: 120px;">Anonim Kod</th>
+                        <th style="width: 240px;">Yerel Eşleme (Ad / Sınıf)</th>
+                        <th style="width: 160px;">Durum</th>
+                        <th>Baskın Arketip & Holland</th>
+                        <th>Ort. Tereddüt</th>
+                        <th>Kılavuz İnceleme</th>
+                        <th>Gölge Refleksler</th>
+                        <th style="width: 135px;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="tblSessionsBody">
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                            Veriler yükleniyor...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 14px; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+            ℹ️ <strong>KVKK Güvencesi:</strong> "Yerel Eşleme" alanına girdiğiniz isimler yalnızca bu tarayıcının yerel belleğinde saklanır; 
+            CSV veya JSON dışa aktarıldığında bu alanlar kesinlikle eklenmez. Oyunla bu panel aynı tarayıcıda yan yana açıldığında anlık olarak güncellenir.
+        </div>
+
+    </div>
+
+    <!-- ÖĞRENCİ DETAY VE RADAR GRAFİĞİ MODALI -->
+    <div class="modal-overlay print-keep" id="studentDetailModal">
+        <div class="modal-box" style="max-width: 920px;">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title">📊 BİLİŞSEL PROFİL & TELEMETRİ RAPORU</h3>
+                    <div style="font-size: 12px; color: var(--neon-cyan); margin-top: 2px;">
+                        Kod: <span id="dtlStudentCode" style="color: #ffffff; font-weight: bold;">-</span> | 
+                        Yerel Eşleme: <span id="dtlLocalName" style="color: var(--neon-emerald);">-</span> | 
+                        Durum: <span id="dtlSessionStatus" style="color: #ffffff;">-</span>
+                    </div>
+                </div>
+                <button class="btn-close" id="btnCloseDetailModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="detail-profile-grid">
+                    <div style="background: rgba(4,8,20,0.7); border: 1px solid rgba(0,247,255,0.2); border-radius: 8px; padding: 10px; display: flex; justify-content: center;">
+                        <canvas id="detailRadarCanvas" width="340" height="300"></canvas>
+                    </div>
+                    <div class="result-card" style="margin: 0;">
+                        <div style="font-size: 12px; color: var(--neon-cyan); text-transform: uppercase;">Arketip & Holland RIASEC</div>
+                        <h3 id="dtlArchetype" style="color: var(--neon-emerald); font-family: var(--font-heading); margin: 4px 0;">-</h3>
+                        <div id="dtlHolland" style="font-size: 13px; font-weight: bold; color: #cbe6ff; margin-bottom: 10px;">-</div>
+                        <p id="dtlDescription" style="font-size: 13px; line-height: 1.5; color: var(--text-main); margin-bottom: 10px;">-</p>
+                        
+                        <div style="background: rgba(0,247,255,0.08); border-left: 3px solid var(--neon-cyan); padding: 8px 12px; font-size: 12px; color: #a8d5ff; margin-bottom: 10px;">
+                            <strong>Rehberlik Notu & Gelişim Alanı:</strong><br>
+                            <span id="dtlGrowth">-</span>
+                        </div>
+
+                        <div>
+                            <strong style="font-size: 12px; color: var(--neon-cyan); display: block; margin-bottom: 4px;">Uyumlu Kariyer Alanları:</strong>
+                            <div id="dtlCareersContainer" style="display: flex; flex-wrap: wrap; gap: 4px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gölge Veri Tablosu -->
+                <div style="background: rgba(8,14,28,0.9); border: 1px solid rgba(0,247,255,0.15); border-radius: 6px; padding: 12px;">
+                    <h4 style="font-family: var(--font-heading); font-size: 12px; color: var(--neon-cyan); margin-bottom: 8px;">
+                        GÖLGE VERİ (SHADOW DATA) TELEMETRİSİ
+                    </h4>
+                    <div class="detail-shadow-grid">
+                        <div>Ort. Tereddüt: <strong id="dtlLatency" style="color:#00ffcc;">-</strong></div>
+                        <div>Kılavuz İnceleme: <strong id="dtlManual" style="color:#00ffcc;">-</strong></div>
+                        <div>Deneme-Yanılma: <strong id="dtlTrials" style="color:#ffaa00;">-</strong></div>
+                        <div>Panik Tıklamalar: <strong id="dtlPanic" style="color:#ff3366;">-</strong></div>
+                        <div>Geri Alma (Undo): <strong id="dtlUndo" style="color:#cbe6ff;">-</strong></div>
+                        <div>İnşa Edilen Modül: <strong id="dtlModules" style="color:#00ffcc;">-</strong></div>
+                        <div>İlk Temas (Gün 60): <strong id="dtlFirstContact" style="color:#a855f7;">-</strong></div>
+                        <div>İkincil Eğilim: <strong id="dtlSecondaryArchetype" style="color:#d8b4fe;">-</strong></div>
+                        <div>Seçenek Gezinme: <strong id="dtlHover" style="color:#93c5fd;">-</strong></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button class="btn-header" onclick="window.print()">🖨️ Raporu Yazdır</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRİPTLER -->
+    <script src="js/teacher.js"></script>
+</body>
+</html>

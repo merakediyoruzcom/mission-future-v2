@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mission: Future v2 — 2085 Proxima B Nova-X koloni simülasyonu. Gölge veri (shadow data) odaklı, KVKK anonim ve çevrimdışı çalışan oyunlaştırılmış karakter analizi.">
+    <meta name="theme-color" content="#050814">
+    <meta property="og:title" content="Mission: Future v2 — Proxima B Koloni Simülasyonu">
+    <meta property="og:description" content="Test çözmek yok, gezegen kurtarmak var. 100 günlük koloni simülasyonu ile 6 boyutlu bilişsel analiz ve 7 Holland RIASEC arketipi.">
+    <meta property="og:type" content="website">
+    <title>Mission: Future v2 - Proxima B Koloni Simülasyonu</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- 1. GİRİŞ EKRANI (WELCOME SCREEN) -->
+    <div id="screenWelcome" class="welcome-container">
+        <div class="welcome-badge">2085 // PROXIMA B // NOVA-X</div>
+        <h1 class="welcome-title">MISSION: FUTURE</h1>
+        <p class="welcome-desc">
+            Klasik ve sıkıcı testleri unutun! İnsanlığın geleceği için Proxima B gezegeninde 100 günlük hayatta kalma simülasyonunu yöneteceksiniz.
+            Vereceğiniz kararlar, kriz anındaki refleksleriniz ve gizli davranışlarınız bilişsel karakter haritanızı oluşturacak.
+        </p>
+
+        <div class="code-box-wrapper">
+            <div style="font-size: 14px; font-weight: 700; color: var(--neon-cyan); margin-bottom: 6px;">
+                GÖREV KİMLİK KODU (KVKK Korumalı Anonim Oturum)
+            </div>
+            <div style="font-size: 13px; color: var(--text-muted);">
+                Adınızı veya kişisel bilginizi <u>asla yazmayın</u>. Sistem yalnızca bu kodla takip edilir.
+            </div>
+
+            <div class="code-input-row">
+                <input type="text" id="txtStudentCode" class="input-code" placeholder="NX-____" maxlength="12" />
+                <button class="btn-header btn-accent" id="btnGenerateCode">🎲 Kod Üret</button>
+            </div>
+            <div id="codeValidationHint" style="font-size: 12px; color: #fca5a5; margin-top: 6px; min-height: 16px;"></div>
+
+            <div class="warning-callout">
+                ⚠️ <strong>ÖNEMLİ:</strong> Kodunuzu kâğıda yazın! Güvenlik nedeniyle son kod hatırlanmaz. Kodu unutan öğrenci oyununa devam edemez.
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+            <button class="btn-day-action btn-day-primary" id="btnStartGame" style="max-width: 240px;">
+                🚀 Yeni Göreve Başla
+            </button>
+            <button class="btn-day-action" id="btnResumeGame" style="max-width: 320px; display: none;">
+                ▶ Kaldığın Yerden Devam Et
+            </button>
+        </div>
+
+        <div style="margin-top: 24px; font-size: 12px; color: #627d98;">
+            Rehber Öğretmen misiniz? <a href="teacher.html" style="color: var(--neon-cyan); text-decoration: underline;">Öğretmen Paneli (PIN: 2085)</a>
+        </div>
+    </div>
+
+    <!-- 2. ANA OYUN EKRANI (GAMEPLAY VIEW) -->
+    <div id="screenGame" style="display: none;">
+        
+        <header class="header-bar">
+            <div class="brand-section">
+                <div class="brand-logo">MISSION: FUTURE</div>
+                <div class="brand-tagline">Kaptan Kodu: <span id="lblTopStudentCode" style="color: var(--neon-emerald); font-weight: bold;">-</span></div>
+            </div>
+            <div class="header-controls">
+                <button class="btn-header" id="btnSoundToggle">🔊 Ses Açık</button>
+                <button class="btn-header" id="btnSaveExit">💾 Kaydet ve Çık</button>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            
+            <!-- Sol Panel: Simülasyon Ekranı & Karar Güvertesi -->
+            <section class="viewport-card">
+                <div class="viewport-header">
+                    <span class="viewport-title">KOLONİ TELEMETRİ GÖRÜNTÜLEYİCİ // PROXIMA B</span>
+                    <span class="viewport-title" id="lblCurrentDay">GÜN 1 / 100</span>
+                </div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="colonyCanvas"></canvas>
+                </div>
+
+                <!-- Gün İlerleme Çubuğu -->
+                <div class="day-progress-bar">
+                    <div class="day-progress-fill" id="dayProgressFill"></div>
+                </div>
+
+                <!-- Karar Güvertesi -->
+                <div class="decision-deck">
+                    <div class="deck-header">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+                            <h2 class="deck-title" id="eventTitle">Yükleniyor...</h2>
+                            <button class="btn-briefing" id="btnOpenBriefing" title="Mevcut görev veya koloni dönemi için teknik brifing ve kılavuzu görüntüle">📖 Görev Brifingi / Kılavuz</button>
+                        </div>
+                        <p class="deck-desc" id="eventDescription">Sistem başlatılıyor...</p>
+                    </div>
+
+                    <!-- Geri Sayım Kriz Kutusu -->
+                    <div class="timer-alert" id="timerAlertBox">
+                        ⚠️ ACİL DURUM GERİ SAYIMI: Kalan Süre: <span id="timerCount">12</span> saniye!
+                    </div>
+
+                    <!-- Karar Butonları -->
+                    <div class="choice-container" id="choiceContainer"></div>
+
+                    <!-- İnteraktif Arıza Giderme Modülü (Gün 5) -->
+                    <div class="repair-box" id="interactiveRepairContainer">
+                        <div class="repair-header">
+                            <strong>⚡ OKSİJEN REZONANS DENGELEME KONSOLU</strong>
+                            <button class="btn-header" id="btnOpenManual">📖 Teknik Arıza Kılavuzu</button>
+                        </div>
+                        <p style="font-size: 13px; color: #a0c2e8; margin-bottom: 10px;">
+                            Hatları yapılandırın. (Kılavuzu okumak sistemik metodolojiyi, doğrudan denemek pratik refleksi ölçer).
+                        </p>
+                        <div class="wire-grid">
+                            <button class="wire-btn" data-wire="blue">Mavi Hat (450 MHz Sönümleyici)</button>
+                            <button class="wire-btn" data-wire="red">Kırmızı Hat (Yüksek Gerilim)</button>
+                            <button class="wire-btn" data-wire="yellow">Sarı Hat (Harmonik Röle C)</button>
+                            <button class="wire-btn" data-wire="green">Yeşil Hat (Topraklama Fazı)</button>
+                        </div>
+                        <div class="repair-feedback" id="repairFeedback">Lütfen enerji hatlarını yapılandırın.</div>
+                        <div>
+                            <button class="btn-header btn-accent" id="btnSubmitRepair">
+                                ⚡ Şebekeyi Yeniden Başlat & Onayla
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alt İlerleme Eylemleri -->
+                <div class="timeline-actions">
+                    <button class="btn-undo" id="btnUndoLastDecision" title="Son rutin günü veya modül inşasını geri al">
+                        ↩️ Son Kararı Geri Al
+                    </button>
+                    <button class="btn-day-action btn-day-primary" id="btnEndDay">
+                        📅 Günü Bitir (+1 Gün)
+                    </button>
+                    <button class="btn-day-action" id="btnNextEvent">
+                        ⏩ Sonraki Olaya İlerle
+                    </button>
+                </div>
+            </section>
+
+            <!-- Sağ Panel: Kaynaklar, Modül İnşa Et ve Kaptan Seyir Defteri -->
+            <aside class="status-sidebar">
+                
+                <!-- Kaynaklar -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">Koloni Yaşam Göstergeleri</h3>
+                    <div class="resource-list">
+                        <div class="resource-item">
+                            <div class="resource-labels">
+                                <span>⚡ Enerji Reaktörü <span class="resource-delta" id="barEnergyDelta">(-2/gün)</span></span>
+                                <span id="barEnergyVal">80%</span>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" id="barEnergy"></div></div>
+                        </div>
+                        <div class="resource-item">
+                            <div class="resource-labels">
+                                <span>💨 Oksijen Şebekesi <span class="resource-delta" id="barOxygenDelta">(-1/gün)</span></span>
+                                <span id="barOxygenVal">85%</span>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" id="barOxygen"></div></div>
+                        </div>
+                        <div class="resource-item">
+                            <div class="resource-labels">
+                                <span>🥗 Besin & Sera <span class="resource-delta" id="barFoodDelta">(-2/gün)</span></span>
+                                <span id="barFoodVal">75%</span>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" id="barFood"></div></div>
+                        </div>
+                        <div class="resource-item">
+                            <div class="resource-labels">
+                                <span>👥 Mürettebat Morali <span class="resource-delta" id="barMoraleDelta">(-1/gün)</span></span>
+                                <span id="barMoraleVal">80%</span>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" id="barMorale"></div></div>
+                        </div>
+                        <div class="resource-item">
+                            <div class="resource-labels">
+                                <span>🛡️ Gövde Kalkanı <span class="resource-delta" id="barHullDelta">(0/gün)</span></span>
+                                <span id="barHullVal">90%</span>
+                            </div>
+                            <div class="bar-track"><div class="bar-fill" id="barHull"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modül İnşa Et -->
+                <div class="sidebar-card">
+                    <h3 class="card-title">
+                        <span>🛠️ Modül İnşa Et</span>
+                        <span style="font-size: 11px; color: var(--text-muted);">Tüketimi Dengele</span>
+                    </h3>
+                    <div class="module-list">
+                        <div class="module-item">
+                            <div class="module-info">
+                                <span class="module-name"><span class="module-badge" id="badgeSolar">Yok</span>Güneş & Termal Paneli</span>
+                                <span class="module-cost">Maliyet: 15 Gövde | +2 Enerji/gün</span>
+                            </div>
+                            <button class="btn-build-module" data-module="solar">İnşa Et</button>
+                        </div>
+                        <div class="module-item">
+                            <div class="module-info">
+                                <span class="module-name"><span class="module-badge" id="badgeOxygen">Yok</span>Yosun Oksijen Filtresi</span>
+                                <span class="module-cost">Maliyet: 15 Enerji | +2 Oksijen/gün</span>
+                            </div>
+                            <button class="btn-build-module" data-module="oxygenFilter">İnşa Et</button>
+                        </div>
+                        <div class="module-item">
+                            <div class="module-info">
+                                <span class="module-name"><span class="module-badge" id="badgeGreenhouse">Yok</span>Hidroponik Sera</span>
+                                <span class="module-cost">Maliyet: 15 Enerji, 10 Oksijen | +3 Besin/gün</span>
+                            </div>
+                            <button class="btn-build-module" data-module="greenhouse">İnşa Et</button>
+                        </div>
+                        <div class="module-item">
+                            <div class="module-info">
+                                <span class="module-name"><span class="module-badge" id="badgeHolo">Yok</span>Holo-Sosyal Yaşam Alanı</span>
+                                <span class="module-cost">Maliyet: 20 Enerji | +2 Moral/gün</span>
+                            </div>
+                            <button class="btn-build-module" data-module="holoCinema">İnşa Et</button>
+                        </div>
+                        <div class="module-item">
+                            <div class="module-info">
+                                <span class="module-name"><span class="module-badge" id="badgeRepair">Yok</span>Nanit Onarım Hangarı</span>
+                                <span class="module-cost">Maliyet: 20 Enerji | +2 Gövde/gün</span>
+                            </div>
+                            <button class="btn-build-module" data-module="repairHangar">İnşa Et</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kaptan Seyir Defteri -->
+                <div class="sidebar-card" style="flex: 1;">
+                    <h3 class="card-title">Kaptan Seyir Defteri</h3>
+                    <div class="terminal-window" id="terminalFeed"></div>
+                </div>
+
+            </aside>
+        </main>
+    </div>
+
+    <!-- 3. SONUÇ EKRANI (GRAND FINALE) -->
+    <div id="screenResults" class="results-container" style="display: none;">
+        <div class="results-header">
+            <div style="font-size: 14px; color: var(--neon-cyan); letter-spacing: 2px;">100 GÜN TAMAMLANDI</div>
+            <h2 class="results-title">🏆 GÖREV BAŞARILI: PROXIMA B KOLONİSİ KURULDU!</h2>
+            <p style="color: var(--text-muted);">
+                Kaptan Kodunuz: <strong id="resStudentCode" style="color: #ffffff;">-</strong> (Bu kodu rehberlik formunuza yazınız)
+            </p>
+        </div>
+
+        <div class="archetype-banner">
+            <div>
+                <div style="font-size: 12px; color: var(--neon-cyan); text-transform: uppercase;">Baskın Karakter Arketipi</div>
+                <div class="archetype-name" id="resArchetype">-</div>
+                <div style="font-size: 13px; color: #a8d5ff; margin-top: 4px;">İkincil Eğilim: <span id="resSecondary">-</span></div>
+            </div>
+            <div class="holland-badge" id="resHolland">-</div>
+        </div>
+
+        <div class="results-grid">
+            <div class="result-card">
+                <h4>Bilişsel Profil &amp; Karar Analizi</h4>
+                <p id="resDescription" style="font-size: 14px; line-height: 1.6; color: var(--text-main);">-</p>
+                <div style="margin-top: 14px;">
+                    <strong style="font-size: 13px; color: var(--neon-amber);">Geliştirilebilecek Yönler:</strong>
+                    <p id="resGrowth" style="font-size: 13px; color: #fce788; margin-top: 4px;">-</p>
+                </div>
+            </div>
+
+            <div class="results-radar-box">
+                <h4 style="margin-bottom: 8px; color: var(--neon-cyan);">6 Boyutlu Bilişsel Refleks Haritası</h4>
+                <canvas id="resultsRadarCanvas" width="320" height="320"></canvas>
+            </div>
+
+            <div class="result-card" style="grid-column: 1 / -1;">
+                <h4>Karakteristik Güçlü Yönler</h4>
+                <ul id="resStrengthsList" style="padding-left: 20px; font-size: 14px; line-height: 1.8; color: var(--neon-emerald);"></ul>
+
+                <h4 style="margin-top: 16px;">Önerilen Kariyer ve Alan Eşleşmeleri</h4>
+                <div id="resCareersList" class="career-badges"></div>
+            </div>
+        </div>
+
+        <div class="shadow-summary-card">
+            <h4 style="color: #d8b4fe; margin-bottom: 4px;">Gölge Veri (Shadow Data) Davranış Özeti</h4>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">Simülasyon boyunca arka planda ölçülen doğal karar refleksi göstergeleriniz:</p>
+            <div class="shadow-summary-grid" id="resShadowSummary"></div>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;" class="no-print">
+            <button class="btn-header" onclick="window.print()">
+                🖨️ Sonuç Raporunu Yazdır / PDF
+            </button>
+            <button class="btn-header btn-accent" onclick="window.location.reload()">
+                🔄 Yeni Bir Oturum Başlat
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 1: DİNAMİK GÖREV BRİFİNGİ & TEKNİK ARIZA KILAVUZU -->
+    <div class="modal-overlay" id="manualModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title" id="manualModalTitle">📖 NOVA-X BAKIM PROTOKOLÜ // BÖLÜM 4: REZONANS DENGELEME</h3>
+                <button class="btn-close" id="btnCloseManual">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="manualModalBody" style="background: #040814; border: 1px solid rgba(0,247,255,0.2); border-radius: 6px; padding: 16px; font-size: 14px; line-height: 1.6;">
+                    <h4>Protokol Tanımı ve Güvenlik Talimatı:</h4>
+                    <p style="margin: 8px 0; color: #cbe6ff;">
+                        Oksijen karıştırıcı ünitesinde rezonans kilitlenmesi yaşandığında gaz akışı bloke olur. 
+                        Rastgele deneme müdahaleleri kısa devre riskini artırabilir.
+                    </p>
+                    <div style="background: #020510; border: 1px dashed var(--neon-cyan); padding: 12px; margin: 12px 0; font-family: monospace; font-size: 13px; color: #00ffcc;">
+                        [ŞEMA A-12: KOMBİNASYON TALİMATI]<br>
+                        - ADIM 1: Yalnızca 450 MHz rezonansını sönümleyen MAVİ HAT aktif edilmelidir.<br>
+                        - ADIM 2: Eş zamanlı olarak Harmonik Röle C'ye bağlı SARI HAT devreye alınmalıdır.<br>
+                        - DİKKAT: Kırmızı Hat aşırı gerilim taşıdığı için KESİNLİKLE kapalı kalmalıdır.<br>
+                        - DİKKAT: Yeşil Hat faz farkı yarattığı için kapalı kalmalıdır.
+                    </div>
+                    <p style="color: #a0c2e8;">
+                        Doğru kombinasyon (Mavi + Sarı) seçildiğinde rezonans derhal sönümlenir ve yaşam destek ünitesi kapasitesini geri kazanır.
+                    </p>
+                </div>
+                <div style="text-align: right; margin-top: 12px;">
+                    <button class="btn-header btn-accent" onclick="window.missionGame.closeManual()">
+                        Brifingi İnceledim, Konsola Dön
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: KOLONİ BAŞARISIZ / OYUN BİTTİ (GAME OVER) -->
+    <div class="modal-overlay" id="gameOverModal">
+        <div class="modal-box" style="max-width: 560px; text-align: center; border-color: var(--neon-coral);">
+            <div class="modal-header" style="background: rgba(40,10,20,0.95); border-color: var(--neon-coral);">
+                <h3 class="modal-title" style="color: var(--neon-coral);">⚠️ KOLONİ DAĞILDI</h3>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p id="lblFailureReason" style="font-size: 15px; color: #ff99b3; margin-bottom: 20px;">
+                    Hayati kaynaklardan biri tükendi. Koloni hayatta kalamadı.
+                </p>
+                <div style="background: rgba(20,8,14,0.7); border: 1px solid rgba(255,51,102,0.3); border-radius: 6px; padding: 14px; margin-bottom: 20px; font-size: 13px; color: var(--text-muted);">
+                    Hata toleransınız ve pes etmeme azminiz ölçülmektedir. Kararlarınızı gözden geçirerek son olaydan yeniden deneyebilirsiniz.
+                </div>
+                <button class="btn-day-action btn-day-primary" id="btnRetryLastEvent" style="width: 100%;">
+                    🔄 Son Olaydan Yeniden Dene
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRİPTLER -->
+    <script src="js/audio.js"></script>
+    <script src="js/telemetry.js"></script>
+    <script src="js/game.js"></script>
+    <script>
+        // PWA Service Worker Kaydı (HTTP/HTTPS sunucu veya GitHub Pages üzerinden açıldığında)
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('./sw.js').catch(err => {
+                console.warn('Service Worker kaydı tamamlanamadı:', err);
+            });
+        }
+    </script>
+</body>
+</html>

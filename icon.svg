@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="spaceGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0c1733"/>
+      <stop offset="100%" stop-color="#03060f"/>
+    </radialGradient>
+    <linearGradient id="neonCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f7ff"/>
+      <stop offset="100%" stop-color="#00aaff"/>
+    </linearGradient>
+    <linearGradient id="neonGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00ffcc"/>
+      <stop offset="100%" stop-color="#06d6a0"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Arka Plan -->
+  <rect width="512" height="512" rx="100" fill="url(#spaceGrad)"/>
+
+  <!-- Dış Halka & Siber Çerçeve -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="url(#neonCyan)" stroke-width="4" stroke-dasharray="16 10" opacity="0.4"/>
+  <circle cx="256" cy="256" r="200" fill="none" stroke="url(#neonGreen)" stroke-width="2" opacity="0.6"/>
+
+  <!-- Proxima B Gezegeni -->
+  <circle cx="256" cy="256" r="120" fill="#142145" stroke="#00f7ff" stroke-width="6" filter="url(#glow)"/>
+  <!-- Atmosferik Yansıma -->
+  <path d="M 160 210 Q 256 160 352 210 Q 256 260 160 210 Z" fill="#00ffcc" opacity="0.25"/>
+
+  <!-- Nova-X Koloni Yıldızı / Pusula İğnesi -->
+  <polygon points="256,70 276,236 442,256 276,276 256,442 236,276 70,256 236,236" fill="url(#neonCyan)" filter="url(#glow)"/>
+  <circle cx="256" cy="256" r="28" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="16" fill="#00f7ff"/>
+
+  <!-- Yörünge Halkası -->
+  <ellipse cx="256" cy="256" rx="170" ry="60" fill="none" stroke="#00ffcc" stroke-width="3" transform="rotate(-28 256 256)" opacity="0.75"/>
+</svg>

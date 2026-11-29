@@ -1,0 +1,107 @@
+MISSION: FUTURE v2 — KULLANIM VE SINIRLAR
+2085 · Proxima B · Nova-X Kolonisi (100 günlük koloni simülasyonu)
+=====================================================================
+
+DEPO İÇERİĞİ
+------------
+  index.html                     Öğrenci oyunu
+  teacher.html                   Rehber öğretmen paneli (PIN: 2085)
+  css/, js/                      Stil ve kod dosyaları (silmeyin)
+  sw.js, manifest.webmanifest, icon.svg
+                                 Sunucu / GitHub Pages üzerinden açılınca
+                                 çevrimdışı çalışmayı sağlayan PWA dosyaları
+  docs/DEGISIKLIK_NOTLARI.txt    v1'den v2'ye farklar ve sürüm notları
+  docs/KULLANIM_VE_SINIRLAR.txt  Bu dosya
+  README.md                      GitHub tanıtım ve yayınlama rehberi
+
+  Klasör yapısını bozmayın; sayfalar birbirine göreli yollarla bağlıdır.
+
+
+KURULUM VE ÇALIŞTIRMA
+---------------------
+  1. Depoyu ZIP olarak indirin ve bir klasöre çıkartın (zip içinden AÇMAYIN).
+  2. index.html dosyasına çift tıklayın (veya GitHub Pages bağlantısını açın).
+  3. Tarayıcı olarak Google Chrome veya Microsoft Edge kullanın.
+
+  Harici kütüphane, internet ya da ek program gerekmez.
+
+  v1 (MissionFuture) ile aynı bilgisayarda kullanılabilir.
+  Verileri ayrı anahtarlarda tutulur; birinin "Tüm veriyi sil" düğmesi
+  diğerini etkilemez.
+
+
+OYUN NASIL OYNANIR (ÖĞRENCİ)
+----------------------------
+  - "Kod üret" ile NX-1234A gibi bir kod alın ya da öğretmenin verdiği
+    kodu yazın. Adınızı yazmayın.
+  - Üstteki çubukta kaynaklar ve günlük değişimleri görünür. Eksi
+    giden kaynak için sağ panelden modül inşa edin.
+  - "Günü Bitir" bir gün ilerletir. "Sonraki olaya ilerle" bir olay ya
+    da alarm çıkana kadar ilerletir. Rutin günlerde ve modül inşasında
+    "Son Kararı Geri Al" ile son adım geri alınabilir; tüm olaylarda
+    "Görev Brifingi / Kılavuz" penceresinden teknik bilgi okunabilir.
+  - 1, 5, 12, 20, 30, 40, 50, 60, 70, 75, 80 ve 90. günlerde olaylar
+    çıkar. Kararlar atlanamaz.
+  - Koloni dağılırsa son olaydan (min. %35 kaynak desteğiyle) yeniden
+    denenebilir.
+  - "Kaydet ve çık" ile çıkılabilir; aynı kod yazılınca "Kaldığın
+    yerden devam et" düğmesi çıkar.
+  - Oyun sonunda birincil ve ikincil arketip, Holland kodu, 6 eksenli
+    radar grafiği, gölge veri özeti ve meslek önerileri görünür.
+
+  KODU KÂĞIDA YAZDIRIN. Güvenlik için son kod hatırlanmaz. Kodu
+  unutan öğrenci oyununa devam edemez.
+
+
+SINIFTA / FUARDA KULLANIM
+-------------------------
+  - Oyunu ve öğretmen panelini AYNI tarayıcıda iki pencerede açın.
+    Panel, oyun oynandıkça kendini canlı yeniler.
+  - Bir tur tahminen 15–25 dakika sürer.
+  - "Demo sınıfı oluştur" panelin nasıl göründüğünü gösterir. Demo
+    kayıtlar DEMO-01 … DEMO-07 kodlu (7 arketip) ve turuncu DEMO
+    etiketlidir. Gerçek uygulamadan önce "Demo verilerini sil" ile
+    temizleyin.
+
+
+VERİLER VE GİZLİLİK (KVKK)
+--------------------------
+  - İsim, T.C. kimlik no vb. istenmez; her oturum takma adlı bir kodla
+    tutulur. Kod–öğrenci eşleşmesini sadece öğretmen bilir. Paneldeki
+    "Yerel eşleme" alanı yalnızca o bilgisayarda kalır, CSV/JSON ile
+    dışa aktarılmaz.
+  - Kamera, mikrofon ve konum kullanılmaz; hiçbir veri internete
+    gönderilmez.
+  - Veriler yalnızca o bilgisayarın, o tarayıcısının belleğinde durur.
+    Tarayıcı verileri temizlenirse oturumlar da silinir. Uygulama
+    sırasında düzenli olarak CSV/JSON yedeği alın.
+  - "Tüm veriyi sil" geri alınamaz.
+
+
+SINIRLAR (DÜRÜSTÇE BELİRTİLMESİ GEREKENLER)
+-------------------------------------------
+  - Boyut ağırlıkları ve eşikler kuramsaldır; pilot veriyle kalibre
+    edilmeleri gerekir.
+  - "Hata toleransı" büyük ölçüde geri alma sayısına bağlıdır.
+  - Bazı olayların sonucu olasılığa bağlıdır ve kaynakları etkiler.
+  - Brifing okuma süreyle ölçülür. Ekranı açık bırakan öğrenci de
+    "okudu" görünür.
+  - "Seçenekler arası gezinme" dokunmatik ekranda ölçülemez; fare
+    kullanılması önerilir.
+  - PIN (2085) yalnızca meraklıları uzak tutar; gerçek bir güvenlik
+    önlemi değildir.
+  - Sonuç bir yönlendirmedir; tanı ya da kesin mesleki yargı değildir.
+
+
+SORUN GİDERME
+-------------
+  - Panel boş görünüyor: Oyun ile paneli aynı bilgisayarda ve aynı
+    tarayıcıda (aynı origin altında) açtığınızdan emin olun. Firefox,
+    çift tıklanarak açılan yerel dosyaların verilerini ayırabilir;
+    Chrome, Edge veya yerel HTTP sunucusu / GitHub Pages kullanın.
+  - Yerel sunucu ile açmak için depo klasöründe şunu çalıştırın:
+        python -m http.server 8000
+    Sonra tarayıcıda şu adresi açın:
+        http://localhost:8000/index.html
+    Bu yolla açıldığında oyun bir kez yüklendikten sonra sunucu
+    kapalıyken de PWA önbelleğinden açılabilir.

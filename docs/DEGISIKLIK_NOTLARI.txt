@@ -1,0 +1,49 @@
+MISSION: FUTURE v2 — DEĞİŞİKLİK NOTLARI (v1 -> v2)
+=====================================================================
+
+Bu belge, "Mission: Future" prototipinden (Tasarım 1) v2 sürümüne ve
+GitHub / GitHub Pages dağıtımına geçişte yapılan mimari, pedagojik ve
+teknik yenilikleri özetlemektedir.
+
+1. AYRIK VE GÜVENLİ ÖĞRETMEN PANELİ (teacher.html)
+   - v1'de oyun içi modal olarak bulunan öğretmen paneli v2'de bağımsız
+     'teacher.html' sayfasına taşındı ve PIN (2085) bariyeri eklendi.
+   - Aynı tarayıcıda yan yana açıldığında Storage Event ve BroadcastChannel
+     sayesinde öğrenci oynadıkça öğretmen paneli canlı olarak güncellenir.
+   - 7 arketipin tamamını kapsayan Demo Sınıfı (DEMO-01..DEMO-07), canlı
+     arama/durum filtreleme, tekil oturum silme ve detay radar modalı eklendi.
+   - Öğretmenin yerel eşleme notu (Kod <-> Öğrenci Adı) yalnızca yerel
+     tarayıcı belleğinde saklanır ve CSV/JSON dışa aktarımına dahil edilmez.
+
+2. 100 GÜNLÜK GELİŞMİŞ SİMÜLASYON VE MODÜL İNŞA SİSTEMİ
+   - 12 kritik olay düğümü (Gün 1, 5, 12, 20, 30, 40, 50, 60, 70, 75, 80, 90)
+     ve günlük kaynak tüketim deltaları simülasyona dahil edildi.
+   - 5 koloni modülü (Güneş Paneli, Yosun Oksijen Filtresi, Hidroponik Sera,
+     Holo-Sosyal Alan, Nanit Onarım Hangarı) ile kaynak dengesi ve psikometrik
+     modül haritalaması kuruldu.
+   - "Günü Bitir" (+1 gün), "Sonraki Olaya İlerle" (otomatik akış), rutin
+     adımlarda "Son Kararı Geri Al" (Undo) ve tüm 12 olay/rutin günler için
+     "Görev Brifingi / Kılavuz" penceresi eklendi.
+
+3. 7 ARKETİP VE HOLLAND (RIASEC) AĞIRLIKLI MOTORU
+   - Karakter analizleri John Holland'ın RIASEC kuramı ile eşleştirildi:
+     Sistemik Stratejist (IC), Çevik Kriz Yöneticisi (ER), İnsani Diplomat &
+     Arabulucu (SE), Yenilikçi Kâşif & Mucit (IA), Temkinli Koruyucu & Savunma
+     Mimarı (CR), Sürdürülebilir Koloni Lideri (ES), Pragmatist Uygulayıcı (RC).
+   - Katı if/else zinciri yerine ağırlıklı uyum puanlamasıyla birincil ve
+     farklı ikincil arketip hesaplaması getirildi.
+
+4. OTURUM YÖNETİMİ, GÜVENLİK VE YAZDIRMA
+   - Öğrenci kodu doğrulaması (^[A-Z0-9-]{4,12}$), kaydet ve çık akışında
+     kod sıfırlama, checkpoint temelli "Son Olaydan Yeniden Dene" ve öğrenci
+     final ekranında 6 boyutlu radar + gölge veri özeti eklendi.
+   - Dinamik HTML çıktılarında escapeHtml XSS koruması sağlandı.
+   - Öğrenci sonuç ekranı ve öğretmen detay modalı için @media print desteği
+     ve mobil duyarlı (responsive) düzen eklendi.
+
+5. TAM ÇEVRİMDIŞI PWA & GITHUB PAGES HAZIRLIĞI
+   - Harici Google Fonts çağrısı kaldırılarak yerel sistem fontlarına geçildi.
+   - sw.js (mission-future-v2-cache-3) ve manifest.webmanifest (scope: "./")
+     GitHub Pages alt-dizin (subpath) barındırmasıyla tam uyumlu hale getirildi.
+   - .nojekyll, .gitignore, MIT LICENSE, .github/workflows/pages.yml ve
+     bağımsız GitHub README.md eklendi; kırık üst-dizin bağlantıları temizlendi.
